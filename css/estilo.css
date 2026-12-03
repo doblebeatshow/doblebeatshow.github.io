@@ -551,10 +551,13 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 .problema p { color: var(--suave); margin: 0; }
 .video.cargado::after { display: none; }
 
-.provincias { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.provincias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 900px) { .provincias { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .provincias { grid-template-columns: 1fr; } }
 .provincia { padding: 26px; border-radius: 18px; background: var(--carbon); border: 1px solid var(--linea); }
 .provincia :is(h2, h3) { font-size: clamp(1.7rem, 3vw, 2.2rem); }
 .provincia :is(h2, h3) a { color: var(--blanco); text-decoration: none; }
+.provincia p { font-size: .92rem; color: var(--suave); margin: 0 0 14px; }
 .provincia ul { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 6px; }
 .provincia li { font-size: .82rem; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
 .provincia .mas { font-weight: 600; font-size: .92rem; text-decoration: none; }
