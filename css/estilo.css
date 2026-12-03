@@ -336,7 +336,7 @@ main { overflow-x: clip; }
 }
 .efecto figcaption span { font-size: .88rem; color: var(--texto); }
 
-.paquetes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+.paquetes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
 .paquete {
   position: relative;
   padding: 34px 30px 30px;
@@ -731,6 +731,7 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 
 @media (max-width: 1020px) {
   .portada .contenedor, .dupla, .contacto, .portada-interior .contenedor { grid-template-columns: 1fr; }
+  .paquetes { grid-template-columns: 1fr; max-width: 640px; margin-inline: auto; }
   /* En una columna, el formulario va primero: el botón «Presupuesto» lleva directo a los campos (solo orden visual, el HTML no cambia) */
   .contacto > .form-presupuesto { order: -1; }
   .collage { height: 520px; max-width: 560px; margin: 0 auto; width: 100%; }
