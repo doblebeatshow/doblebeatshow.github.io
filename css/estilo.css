@@ -600,6 +600,10 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 }
 .preguntas details[open] summary::after { transform: rotate(45deg); }
 .preguntas details p { color: var(--suave); padding-bottom: 20px; margin: 0; }
+/* Un apartado con título (h3) dentro del desplegable: se ve igual que una pregunta */
+.preguntas summary :is(h2, h3, h4) { display: inline; font: inherit; letter-spacing: normal; color: inherit; margin: 0; }
+.preguntas details ul { color: var(--suave); margin: 0; padding-bottom: 20px; }
+.apartados { margin: 0 0 28px; }
 
 .contacto { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: start; }
 .tarjeta-contacto {
