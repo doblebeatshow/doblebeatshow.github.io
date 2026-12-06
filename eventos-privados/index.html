@@ -136,13 +136,13 @@ try { var cc = JSON.parse(localStorage.getItem('doblebeat-cookies') || 'null'); 
         <p class="intro">Te decimos si tenemos tu fecha libre, con presupuesto cerrado y sin compromiso.</p>
         <div class="campos">
           <div class="campo completo"><label for="f-nombre">Nombre *</label><input id="f-nombre" type="text" name="nombre" autocomplete="name" required></div>
+          <div class="campo completo"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
           <div class="campo"><label for="f-telefono">Teléfono *</label><input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 +\(\)\-]{9,}" required></div>
           <div class="campo"><label for="f-fecha">Fecha del evento *</label><input id="f-fecha" name="fecha" type="date" required></div>
         </div>
         <details class="form-opcionales">
           <summary>+ Añadir más datos del evento (opcional)</summary>
           <div class="campos">
-            <div class="campo completo"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
             <div class="campo"><label for="f-lugar">Municipio</label><input id="f-lugar" type="text" name="lugar" placeholder="Lugar y municipio del evento" autocomplete="address-level2"></div>
             <div class="campo"><label for="f-invitados">Nº de invitados</label><input id="f-invitados" name="invitados" type="number" min="1" inputmode="numeric"></div>
             <div class="campo"><label for="f-evento">Tipo de evento</label><select id="f-evento" name="evento"><option>Boda</option><option>Verbena o fiesta patronal</option><option selected>Evento privado</option><option>Evento de empresa</option><option>Otro</option></select></div>
