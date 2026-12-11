@@ -415,6 +415,7 @@
       // El paquete elegido viaja con la solicitud aunque el formulario no lo pregunte
       document.querySelectorAll("form.form-presupuesto").forEach(function (f) {
         f.setAttribute("data-paquete", a.getAttribute("data-servicio"));
+        f.querySelectorAll("input[name=paquete]").forEach(function (r) { if (r.value === a.getAttribute("data-servicio")) r.checked = true; });
         var det = f.closest("details");
         if (det) det.open = true;
       });
@@ -427,6 +428,19 @@
     var textoBoton = boton.textContent;
     var fecha = form.querySelector("[name=fecha]");
     if (fecha) fecha.min = new Date().toISOString().slice(0, 10);
+
+    // El paquete de boda solo se pide (y es obligatorio) cuando el evento es una boda
+    var elegir = form.querySelector(".elegir-paquete");
+    var tipoEvento = form.querySelector("[name=evento]");
+    var ajustarPaquete = function () {
+      if (!elegir) return;
+      var boda = !tipoEvento || tipoEvento.value === "Boda";
+      elegir.hidden = !boda;
+      elegir.disabled = !boda;
+    };
+    ajustarPaquete();
+    if (tipoEvento) tipoEvento.addEventListener("change", ajustarPaquete);
+    form.addEventListener("reset", function () { setTimeout(ajustarPaquete); });
 
     var mostrar = function (tipo, html) {
       aviso.className = "mensaje-form " + tipo;
@@ -458,7 +472,7 @@
         FECHA: fechaTxt,
         LUGAR: d.lugar,
         INVITADOS: d.invitados,
-        SERVICIO: form.getAttribute("data-paquete") || "A concretar", // la pregunta es obligatoria en el formulario de Google
+        SERVICIO: d.paquete || form.getAttribute("data-paquete") || "A concretar", // la pregunta es obligatoria en el formulario de Google
         ORIGEN: d.origen,
         MENSAJE: d.mensaje,
         PAGINA: document.title
@@ -466,7 +480,7 @@
       var texto = "Hola Doblebeat Show, quiero pedir presupuesto.%0A%0A" + [
         ["Nombre", datos.NOMBRE], ["Teléfono", datos.TELEFONO], ["Email", datos.EMAIL],
         ["Evento", datos.EVENTO], ["Fecha", datos.FECHA], ["Lugar", datos.LUGAR],
-        ["Invitados", datos.INVITADOS], ["Paquete", form.getAttribute("data-paquete")], ["Mensaje", datos.MENSAJE]
+        ["Invitados", datos.INVITADOS], ["Paquete", d.paquete || form.getAttribute("data-paquete")], ["Mensaje", datos.MENSAJE]
       ].filter(function (p) { return p[1]; }).map(function (p) {
         return encodeURIComponent(p[0] + ": " + p[1]);
       }).join("%0A");

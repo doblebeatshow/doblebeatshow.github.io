@@ -997,3 +997,22 @@ h2 .rosa, h3 .rosa, .opiniones h2 .rosa, .llamada h2 .rosa { color: inherit; }
 @media (hover: hover) and (pointer: fine) { .form-opcionales > summary:hover { border-color: var(--rosa); color: var(--blanco); } }
 @media (max-width: 620px) { .form-opcionales > summary { display: flex; width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .form-opcionales > summary { transition: none; } }
+.elegir-paquete { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.elegir-paquete legend { padding: 0; margin-bottom: 8px; font-size: .82rem; font-weight: 600; color: var(--texto); }
+.opciones-paquete { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.opcion-paquete { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; border: 1px solid #5c5c68; border-radius: 12px; background: var(--negro); cursor: pointer; }
+.opcion-paquete input { position: absolute; top: 14px; left: 14px; z-index: 1; width: 18px; height: 18px; margin: 0; accent-color: var(--rosa); }
+.opcion-paquete:has(input:checked) { border-color: var(--rosa); box-shadow: 0 0 0 1px var(--rosa); }
+.opcion-paquete:has(input:focus-visible) { outline: 3px solid var(--rosa-2); outline-offset: 2px; }
+.op-fotos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; aspect-ratio: 16 / 10; margin-bottom: 4px; }
+.op-fotos img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.op-nombre { font-weight: 700; font-size: .92rem; line-height: 1.2; color: var(--blanco); }
+.op-detalle { font-size: .78rem; line-height: 1.3; color: var(--suave); }
+@media (hover: hover) and (pointer: fine) { .opcion-paquete:hover { border-color: var(--rosa); } }
+@media (max-width: 620px) {
+  .opciones-paquete { grid-template-columns: 1fr; }
+  .opcion-paquete { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  .op-fotos { grid-row: span 2; margin: 0; }
+  .op-nombre { align-self: end; }
+  .op-detalle { align-self: start; }
+}
