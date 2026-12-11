@@ -509,7 +509,8 @@
           preseleccionar();
           boton.textContent = "Solicitud enviada ✓";
           mostrar("ok", "<strong>¡Solicitud recibida!</strong> Te contestamos en menos de 24 horas. Si tienes prisa, <a href=\"" + urlWa + "\" target=\"_blank\" rel=\"noopener\">escríbenos por WhatsApp</a>.");
-          if (window.dataLayer) window.dataLayer.push({ event: "generate_lead" });
+          // Formato gtag: lo recoge la etiqueta de Google Analytics del contenedor sin crear activadores en Tag Manager
+          if (window.dataLayer) (function () { window.dataLayer.push(arguments); })("event", "generate_lead", { paquete: datos.SERVICIO, tipo_evento: datos.EVENTO || "Sin indicar" });
         })
         .catch(function () {
           mostrar("error", "No se ha podido enviar. <a href=\"" + urlWa + "\" target=\"_blank\" rel=\"noopener\">Envíalo por WhatsApp</a> o llámanos al <a href=\"tel:+34651306185\">651 306 185</a>.");
