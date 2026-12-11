@@ -336,7 +336,7 @@ main { overflow-x: clip; }
 }
 .efecto figcaption span { font-size: .88rem; color: var(--texto); }
 
-.paquetes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: 0 24px; align-items: stretch; }
+.paquetes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: 0 24px; align-items: stretch; }
 .paquete {
   position: relative;
   padding: 34px 30px 30px;
@@ -999,7 +999,7 @@ h2 .rosa, h3 .rosa, .opiniones h2 .rosa, .llamada h2 .rosa { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .form-opcionales > summary { transition: none; } }
 .elegir-paquete { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
 .elegir-paquete legend { padding: 0; margin-bottom: 8px; font-size: .82rem; font-weight: 600; color: var(--texto); }
-.opciones-paquete { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.opciones-paquete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .opcion-paquete { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; border: 1px solid #5c5c68; border-radius: 12px; background: var(--negro); cursor: pointer; }
 .opcion-paquete input { position: absolute; top: 14px; left: 14px; z-index: 1; width: 18px; height: 18px; margin: 0; accent-color: var(--rosa); }
 .opcion-paquete:has(input:checked) { border-color: var(--rosa); box-shadow: 0 0 0 1px var(--rosa); }
