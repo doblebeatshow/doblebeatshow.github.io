@@ -90,6 +90,23 @@
   });
   if (!leerCookies()) abrirAviso(false);
 
+  // Mide un contacto en Analytics, solo si el visitante aceptó las cookies y sin enviar ningún dato personal.
+  // Formato gtag: lo recoge la etiqueta de Google Analytics del contenedor sin crear activadores en Tag Manager
+  var medir = function (nombre, datos) {
+    if (!window.gtmCargado || typeof window.gtag !== "function") return;
+    var c = leerCookies();
+    if (c && c.analitica === true) window.gtag("event", nombre, datos);
+  };
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var h = a.getAttribute("href");
+    var via = /^https:\/\/wa\.me\//.test(h) ? "whatsapp" : (/^tel:/.test(h) ? "llamada" : (/^mailto:/.test(h) ? "email" : ""));
+    if (!via) return;
+    var zona = a.closest(".barra-movil") ? "barra del móvil" : (a.closest(".pie") ? "pie" : (a.closest(".mensaje-form") ? "tras el formulario" : "contenido"));
+    medir("contacto_" + via, { zona: zona });
+  });
+
   // Short de YouTube con fachada: solo se carga YouTube cuando el visitante pulsa
   document.querySelectorAll(".short-play[data-youtube]").forEach(function (a) {
     a.addEventListener("click", function (e) {
@@ -520,8 +537,7 @@
           preseleccionar();
           boton.textContent = "Solicitud enviada ✓";
           mostrar("ok", "<strong>¡Solicitud recibida!</strong> Te contestamos en menos de 24 horas. Si tienes prisa, <a href=\"" + urlWa + "\" target=\"_blank\" rel=\"noopener\">escríbenos por WhatsApp</a>.");
-          // Formato gtag: lo recoge la etiqueta de Google Analytics del contenedor sin crear activadores en Tag Manager
-          if (window.dataLayer) (function () { window.dataLayer.push(arguments); })("event", "generate_lead", { paquete: datos.SERVICIO, tipo_evento: datos.EVENTO || "Sin indicar" });
+          medir("generate_lead", { paquete: datos.SERVICIO, tipo_evento: datos.EVENTO || "Sin indicar" });
         })
         .catch(function () {
           mostrar("error", "No se ha podido enviar. <a href=\"" + urlWa + "\" target=\"_blank\" rel=\"noopener\">Envíalo por WhatsApp</a> o llámanos al <a href=\"tel:+34651306185\">651 306 185</a>.");
