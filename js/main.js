@@ -368,14 +368,17 @@
       b.style.backgroundImage = v.miniatura ? "url(" + (/^(https?:)?\//.test(v.miniatura) ? v.miniatura : raiz + v.miniatura) + ")" : "url(https://i.ytimg.com/vi_webp/" + id + "/hqdefault.webp)";
       b.setAttribute("aria-label", "Reproducir vídeo: " + (v.titulo || "Doblebeat Show"));
       b.addEventListener("click", function () {
-        if (b.classList.contains("cargado")) return;
+        // El reproductor sustituye al botón: dentro de un <button>, Firefox no deja usar sus controles
+        var caja = document.createElement("div");
+        caja.className = b.className + " cargado";
         var f = document.createElement("iframe");
         f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
         f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
         f.allowFullscreen = true;
         f.title = v.titulo || "Vídeo de Doblebeat Show";
-        b.appendChild(f);
-        b.classList.add("cargado");
+        caja.appendChild(f);
+        b.parentNode.replaceChild(caja, b);
+        f.focus();
       });
       cajaVideos.appendChild(b);
     });
@@ -427,7 +430,11 @@
     var boton = form.querySelector("button[type=submit]");
     var textoBoton = boton.textContent;
     var fecha = form.querySelector("[name=fecha]");
-    if (fecha) fecha.min = new Date().toISOString().slice(0, 10);
+    // Fecha de hoy en hora local: toISOString() da la de Londres y de madrugada dejaría elegir ayer
+    if (fecha) {
+      var hoy = new Date();
+      fecha.min = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
 
     // El paquete de boda solo se pide (y es obligatorio) cuando el evento es una boda
     var elegir = form.querySelector(".elegir-paquete");
@@ -456,6 +463,8 @@
       if (enviando) return;
       if (form.querySelector("[name=web]").value) return;
       if (!form.checkValidity()) {
+        // Un campo con error dentro de un desplegable cerrado no podría mostrar su aviso
+        form.querySelectorAll("details").forEach(function (det) { if (det.querySelector(":invalid")) det.open = true; });
         form.reportValidity();
         return;
       }
@@ -463,6 +472,8 @@
       boton.disabled = true;
       var d = {};
       new FormData(form).forEach(function (v, k) { d[k] = String(v).trim(); });
+      // Si el evento ya no es una boda, el paquete que se hubiera pulsado antes no se envía
+      var paquete = d.paquete || (elegir && elegir.disabled ? "" : form.getAttribute("data-paquete")) || "";
       var fechaTxt = d.fecha ? d.fecha.split("-").reverse().join("/") : "";
       var datos = {
         NOMBRE: d.nombre,
@@ -472,7 +483,7 @@
         FECHA: fechaTxt,
         LUGAR: d.lugar,
         INVITADOS: d.invitados,
-        SERVICIO: d.paquete || form.getAttribute("data-paquete") || "A concretar", // la pregunta es obligatoria en el formulario de Google
+        SERVICIO: paquete || "A concretar", // la pregunta es obligatoria en el formulario de Google
         ORIGEN: d.origen,
         MENSAJE: d.mensaje,
         PAGINA: document.title
@@ -480,7 +491,7 @@
       var texto = "Hola Doblebeat Show, quiero pedir presupuesto.%0A%0A" + [
         ["Nombre", datos.NOMBRE], ["Teléfono", datos.TELEFONO], ["Email", datos.EMAIL],
         ["Evento", datos.EVENTO], ["Fecha", datos.FECHA], ["Lugar", datos.LUGAR],
-        ["Invitados", datos.INVITADOS], ["Paquete", d.paquete || form.getAttribute("data-paquete")], ["Mensaje", datos.MENSAJE]
+        ["Invitados", datos.INVITADOS], ["Paquete", paquete], ["Mensaje", datos.MENSAJE]
       ].filter(function (p) { return p[1]; }).map(function (p) {
         return encodeURIComponent(p[0] + ": " + p[1]);
       }).join("%0A");
