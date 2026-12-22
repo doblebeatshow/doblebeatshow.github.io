@@ -426,8 +426,6 @@ dialog.captura { border: 0; padding: 0; background: transparent; max-width: min(
 dialog.captura::backdrop { background: rgba(0, 0, 0, .85); }
 dialog.captura img { display: block; width: 100%; height: auto; border-radius: 12px; }
 dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--rosa-fondo); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.aftermovie { max-width: 360px; margin: 0 auto 40px; border-radius: 18px; overflow: hidden; border: 3px solid var(--blanco); box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .85); }
-.aftermovie video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #000; }
 
 .filtros { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
 .filtros button {
@@ -1010,3 +1008,19 @@ h2 .rosa, h3 .rosa, .opiniones h2 .rosa, .llamada h2 .rosa { color: inherit; }
   .extra { grid-column: span 2; }
   .extra:nth-child(n+4) { grid-column: span 3; }
 }
+/* Galería: los vídeos verticales en una fila, el horizontal debajo y después las fotos */
+.galeria-titulo { font-size: clamp(2.4rem, 5vw, 3.6rem); text-align: center; margin: 0 0 28px; }
+#galeria .filtros { margin-bottom: 44px; }
+#galeria-videos { margin-bottom: clamp(48px, 7vw, 88px); }
+#galeria-videos .videos { margin-top: 0; gap: 20px; }
+#galeria-videos .video:not(.horizontal) { flex: 0 0 calc((100% - 60px) / 4); max-width: none; }
+.aftermovie video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.aftermovie.cargado video { object-fit: contain; }
+@media (max-width: 760px) {
+  #galeria-videos .videos { gap: 14px; }
+  #galeria-videos .video:not(.horizontal) { flex-basis: calc((100% - 14px) / 2); }
+  #galeria-videos .video.cargado:not(.horizontal) { flex-basis: 100%; }
+}
+.aftermovie::after { pointer-events: none; }
+.video-tapa { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.video-tapa:focus-visible { outline: 3px solid var(--rosa-2); outline-offset: -6px; }

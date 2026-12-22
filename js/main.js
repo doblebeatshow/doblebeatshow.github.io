@@ -284,10 +284,40 @@
     var cajaVideosGaleria = document.querySelector('[data-videos="galeria"]');
     var videosGaleria = (window.VIDEOS || []).filter(function (v) { return !soloCategoria || categoriaVideo(v) === soloCategoria; });
 
+    // En la Galería, primero los verticales (van en fila) y debajo los horizontales
+    if (cajaVideosGaleria) {
+      videosGaleria = videosGaleria.filter(function (v) { return v.formato !== "horizontal"; })
+        .concat(videosGaleria.filter(function (v) { return v.formato === "horizontal"; }));
+    }
+    var aftermovie = cajaVideosGaleria && cajaVideosGaleria.querySelector(".aftermovie");
+    if (aftermovie) {
+      // Mismo aspecto que los demás: los controles aparecen al pulsar Play
+      var peli = aftermovie.querySelector("video");
+      var play = document.createElement("button");
+      play.type = "button";
+      play.className = "video-tapa";
+      play.setAttribute("aria-label", "Reproducir vídeo: Aftermovie de Doblebeat Show");
+      play.addEventListener("click", function () {
+        peli.controls = true;
+        aftermovie.classList.add("cargado");
+        play.remove();
+        peli.focus();
+        var p = peli.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+      peli.controls = false;
+      aftermovie.appendChild(play);
+    }
+
     var pintar = function (cat) {
       if (cajaVideosGaleria) ponerVideos(cajaVideosGaleria, videosGaleria.filter(function (v) { return !cat || categoriaVideo(v) === cat; }));
       grid.innerHTML = "";
       visibles = fotos.filter(function (f) { return !cat || f.categoria === cat; });
+      if (aftermovie && !cat) { cajaVideosGaleria.insertBefore(aftermovie, cajaVideosGaleria.firstChild); cajaVideosGaleria.hidden = false; }
+      var bloqueVideos = document.getElementById("galeria-videos");
+      if (bloqueVideos) bloqueVideos.hidden = cajaVideosGaleria.hidden;
+      var tituloFotos = document.getElementById("galeria-fotos-titulo");
+      if (tituloFotos) tituloFotos.hidden = !visibles.length;
       visibles.forEach(function (f, i) {
         var fig = document.createElement("figure");
         var img = document.createElement("img");
