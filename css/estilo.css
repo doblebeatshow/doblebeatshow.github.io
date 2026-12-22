@@ -339,7 +339,7 @@ main { overflow-x: clip; }
 .nota-pie strong { color: var(--blanco); }
 
 .extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 44px; }
-.extra { padding: 20px; border-radius: var(--radio); border: 1px dashed #3b3b45; background: rgba(255, 255, 255, .02); }
+.extra { display: flex; flex-direction: column; padding: 20px; border-radius: var(--radio); border: 1px dashed #3b3b45; background: rgba(255, 255, 255, .02); }
 .extra strong { display: block; color: var(--rosa-2); font-weight: 600; margin-bottom: 4px; }
 .extra span { font-size: .9rem; color: var(--suave); }
 
@@ -384,10 +384,10 @@ main { overflow-x: clip; }
 .evento:hover { color: var(--texto); }
 .evento:active { transform: scale(.99); }
 .evento img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
-.evento div { padding: 22px; }
+.evento div { padding: 22px; display: flex; flex-direction: column; flex: 1; }
 .evento h3 { margin-bottom: .2em; }
 .evento p { color: var(--suave); font-size: .95rem; }
-.evento .mas { color: var(--rosa); font-weight: 600; font-size: .92rem; }
+.evento .mas { margin-top: auto; color: var(--rosa); font-weight: 600; font-size: .92rem; }
 .eventos.cuatro { grid-template-columns: repeat(4, 1fr); }
 
 .opiniones {
@@ -510,7 +510,7 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 .provincias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 @media (max-width: 900px) { .provincias { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .provincias { grid-template-columns: 1fr; } }
-.provincia { padding: 26px; border-radius: 18px; background: var(--carbon); border: 1px solid var(--linea); }
+.provincia { display: flex; flex-direction: column; padding: 26px; border-radius: 18px; background: var(--carbon); border: 1px solid var(--linea); }
 .provincia :is(h2, h3) { font-size: clamp(1.7rem, 3vw, 2.2rem); }
 .provincia :is(h2, h3) a { color: var(--blanco); text-decoration: none; }
 .provincia p { font-size: .92rem; color: var(--suave); margin: 0 0 14px; }
@@ -552,7 +552,7 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
   content: "+";
   position: absolute;
   right: 6px;
-  top: 14px;
+  top: 19px;
   font: 400 2.2rem/1 "Bebas Neue", sans-serif;
   color: var(--rosa);
   transition: transform .25s;
@@ -630,7 +630,7 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 .portada-interior .foto img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
 .migas { font-size: .85rem; color: var(--suave); margin-bottom: 18px; }
 .migas a { color: var(--suave); }
-.texto-largo { max-width: 820px; margin: 0 auto; font-size: 1.05rem; }
+.texto-largo { max-width: 860px; margin: 0 auto; font-size: 1.05rem; }
 .texto-largo h2 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin-top: 1.2em; }
 .texto-largo ul { padding-left: 1.2em; }
 .texto-largo .lista-check { padding-left: 0; }
@@ -856,12 +856,12 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 }
 @media (prefers-reduced-motion: reduce) { .panel-medicion { transition-property: opacity; } @starting-style { .panel-medicion { transform: none; } } }
 
-.extra .extra-precio { display: block; margin-top: 8px; font-style: normal; font-weight: 700; color: var(--blanco); }
+.extra .extra-precio { display: block; margin-top: auto; padding-top: 8px; font-style: normal; font-weight: 700; color: var(--blanco); }
 
 /* Objetivos táctiles de al menos 24 px en móvil */
 .resena footer a { display: inline-flex; align-items: center; min-height: 32px; }
 .migas a { display: inline-block; padding: 4px 0; }
-.provincia .mas { display: inline-block; padding: 6px 0; }
+.provincia .mas { align-self: flex-start; margin-top: auto; padding: 6px 0; }
 .legal input { width: 24px; height: 24px; margin-top: 1px; }
 
 /* Shorts verticales 9:16 de la portada: solo cargan YouTube al pulsar */
@@ -915,7 +915,8 @@ dialog.captura .cerrar { position: absolute; top: 6px; right: 6px; width: 38px; 
 .inventario { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .inventario .efecto { grid-column: auto; }
 .efecto figcaption h3 { margin: 0; font: 400 2rem/1 "Bebas Neue", Impact, sans-serif; color: var(--blanco); letter-spacing: .04em; }
-.botones.centrados { justify-content: center; }
+.botones.centrados { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+@media (min-width: 861px) { .botones.centrados { margin-inline: -20px; } }
 @media (hover: hover) and (pointer: fine) { .hl-item:hover img { transform: scale(1.04); } }
 @media (max-width: 980px) { .inventario, .hl-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
@@ -980,15 +981,16 @@ h2 .rosa, h3 .rosa, .opiniones h2 .rosa, .llamada h2 .rosa { color: inherit; }
 .boda-momento:nth-child(even) .boda-momento-texto { order: 2; }
 .boda-momento-texto h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
 .boda-momento-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.boda-momento-fotos img:only-child { grid-column: 1 / -1; max-width: 420px; justify-self: center; }
+.boda-momento-fotos img:only-child { grid-column: 1 / -1; max-width: 420px; justify-self: end; }
+.boda-momento:nth-child(even) .boda-momento-fotos img:only-child { justify-self: start; }
 .boda-momento-fotos img { width: 100%; height: auto; border-radius: 12px; }
-.bodas-reales h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin-bottom: 28px; }
+.bodas-reales h2 { text-align: center; font-size: clamp(2.4rem, 5vw, 3.6rem); margin-bottom: 28px; }
 .bodas-reales-lista { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
-.boda-real { display: block; color: inherit; text-decoration: none; }
+.boda-real { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
 .boda-real img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border-radius: 12px; }
-.boda-real-texto { display: grid; gap: 4px; margin-top: 14px; }
+.boda-real-texto { display: flex; flex-direction: column; flex: 1; gap: 4px; margin-top: 14px; }
 .boda-real-texto strong { font-size: 1.25rem; }
-.boda-real-ver { color: var(--rosa-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.boda-real-ver { margin-top: auto; padding-top: 4px; color: var(--rosa-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 #galeria .bodas-reales { margin-bottom: clamp(48px, 7vw, 88px); }
 @media (max-width: 900px) { .bodas-reales-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; } .boda-real:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .boda-real:first-child:nth-last-child(odd) img { aspect-ratio: 4 / 3; } }
 .video-boda { display: block; width: 100%; max-width: 340px; height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: var(--radio); background: var(--gris); }
@@ -998,4 +1000,13 @@ h2 .rosa, h3 .rosa, .opiniones h2 .rosa, .llamada h2 .rosa { color: inherit; }
   .ficha-boda { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .boda-momento, .boda-momento:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
   .boda-momento:nth-child(even) .boda-momento-texto { order: 0; }
+  .boda-momento .boda-momento-fotos img:only-child { max-width: none; }
+}
+/* Con tres reseñas o menos, las tarjetas llenan el ancho del recuadro de arriba */
+.resenas:not(.resena-unica):not(:has(> :nth-child(4))) { grid-auto-columns: minmax(300px, 1fr); }
+@media (min-width: 701px) and (max-width: 1100px) {
+  .eventos:not(.cuatro) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .extras { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .extra { grid-column: span 2; }
+  .extra:nth-child(n+4) { grid-column: span 3; }
 }
