@@ -40,6 +40,12 @@ body:has(.visor:not([hidden]), dialog.captura[open]) :is(.cabecera, .barra-movil
 /* Estrellas de las opiniones en el rosa de marca */
 .estrellas, .resena .estrellas { color: var(--rosa); }
 
+/* Filtros de la Galería: raya discreta dentro del botón mientras llegan las fotos (no mueve nada) */
+.filtros button { position: relative; }
+.filtros button.cargando::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 7px; height: 2px; border-radius: 2px; background: currentColor; animation: filtro-cargando 700ms ease-in-out infinite alternate; }
+@keyframes filtro-cargando { from { transform: scaleX(.15); opacity: .6; } }
+.solo-lector { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Con «reducir movimiento», nada se anima */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }

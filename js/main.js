@@ -338,10 +338,15 @@
       return fig;
     };
 
+    var fallidas = new Set();
+    var deCategoria = function (cat) {
+      return fotos.filter(function (f) { return (!cat || f.categoria === cat) && !fallidas.has(f); });
+    };
+
     var pintar = function (cat) {
       if (cajaVideosGaleria) ponerVideos(cajaVideosGaleria, videosGaleria.filter(function (v) { return !cat || categoriaVideo(v) === cat; }));
       grid.innerHTML = "";
-      visibles = fotos.filter(function (f) { return !cat || f.categoria === cat; });
+      visibles = deCategoria(cat);
       if (aftermovie && !cat) { cajaVideosGaleria.insertBefore(aftermovie, cajaVideosGaleria.firstChild); cajaVideosGaleria.hidden = false; }
       var bloqueVideos = document.getElementById("galeria-videos");
       if (bloqueVideos) bloqueVideos.hidden = cajaVideosGaleria.hidden;
@@ -350,20 +355,50 @@
       visibles.forEach(function (f) { grid.appendChild(figura(f)); });
     };
 
-    // Al filtrar: espera un instante a las primeras fotos nuevas y cambia con un fundido (js/movimiento.js)
-    var turno = 0;
-    var filtrar = function (cat) {
-      var mio = ++turno;
-      var cambiar = function () { pintar(cat); };
-      var listas = fotos.filter(function (f) { return !cat || f.categoria === cat; }).slice(0, 8).map(function (f) {
-        var img = figura(f).querySelector("img");
-        img.loading = "eager";
-        return img.decode ? img.decode().catch(function () {}) : null;
+    // Los filtros de la Galería están en js/galeria-filtros.js. Se carga cuando la página ha terminado (o al
+    // pulsar un filtro antes) para no retrasar la primera foto
+    var filtrar = null;
+    var pendiente = null;
+    var pedido = false;
+    var estado = null;
+    var marcarFiltro = function (b) {
+      filtros.querySelectorAll("button").forEach(function (o) {
+        o.setAttribute("aria-pressed", o === b ? "true" : "false");
+        o.classList.remove("cargando");
       });
-      Promise.race([Promise.all(listas), new Promise(function (r) { setTimeout(r, 300); })]).then(function () {
-        if (mio !== turno) return;
-        if (window.fundirCambio) window.fundirCambio(cambiar, [grid, document.getElementById("galeria-videos")]);
-        else cambiar();
+    };
+    var cargarFiltros = function () {
+      if (pedido) return;
+      pedido = true;
+      var listo = function () {
+        if (!window.filtrosGaleria && navigator.onLine === false) { // sin conexión: se queda lo que había
+          pedido = false;
+          if (pendiente) {
+            marcarFiltro(filtros.querySelector("button"));
+            estado.textContent = "No se han podido cargar las fotos";
+          }
+          pendiente = null;
+          return;
+        }
+        filtrar = window.filtrosGaleria ? window.filtrosGaleria({
+          estado: estado, grid: grid, filtros: filtros, visor: visor, fotos: fotos, cats: cats, nombres: nombres, figuras: figuras, figura: figura,
+          fallidas: fallidas, deCategoria: deCategoria, pintar: pintar, ruta: ruta, ahorro: ahorro, aftermovie: aftermovie,
+          cajaVideosGaleria: cajaVideosGaleria, videosGaleria: videosGaleria, categoriaVideo: categoriaVideo, ponerVideos: ponerVideos
+        }) : function (cat, b) {
+          marcarFiltro(b);
+          pintar(cat);
+        };
+        if (pendiente) filtrar(pendiente.cat, pendiente.b);
+      };
+      // Las medidas llevan la misma versión que js/fotos.js: Doblebeat Studio la sube al cambiar las fotos
+      var deFotos = document.querySelector('script[src*="js/fotos.js"]');
+      var version = deFotos ? (deFotos.getAttribute("src").split("?")[1] || "") : "";
+      ["js/galeria-medidas.js?" + version, "js/galeria-filtros.js?v=1"].forEach(function (src, i) {
+        var s = document.createElement("script");
+        s.src = raiz + src;
+        s.async = false; // en orden
+        if (i) s.onload = s.onerror = listo;
+        document.head.appendChild(s);
       });
     };
 
@@ -394,15 +429,28 @@
       b.textContent = texto;
       b.setAttribute("aria-pressed", activo ? "true" : "false");
       b.addEventListener("click", function () {
-        filtros.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-        b.setAttribute("aria-pressed", "true");
-        filtrar(cat);
+        if (filtrar) { filtrar(cat, b); return; }
+        marcarFiltro(b);
+        if (!cat) { pendiente = null; estado.textContent = ""; return; } // «Todas» ya se está viendo
+        var mio = pendiente = { cat: cat, b: b };
+        setTimeout(function () {
+          if (filtrar || pendiente !== mio) return;
+          b.classList.add("cargando");
+          estado.textContent = "Cargando: " + texto;
+        }, 150);
+        cargarFiltros();
       });
       filtros.appendChild(b);
     };
     if (filtros && cats.length > 1) {
       boton("Todas", null, true);
       cats.forEach(function (c) { boton(nombres[c] || c, c, false); });
+      estado = document.createElement("p");
+      estado.className = "solo-lector";
+      estado.setAttribute("role", "status");
+      filtros.parentNode.insertBefore(estado, filtros);
+      if (document.readyState === "complete") cargarFiltros();
+      else window.addEventListener("load", cargarFiltros);
     }
     pintar(null);
   }
