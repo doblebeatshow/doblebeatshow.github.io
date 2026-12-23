@@ -1,0 +1,9 @@
+/* Páginas de provincias, Tomelloso, Zonas y fiestas: estrellas en rosa de marca y nada animado con «reducir movimiento» */
+.estrellas, .resena .estrellas { color: var(--rosa); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
+  .btn:is(:hover, :active), .zona:hover { transform: none !important; }
+  :is(.efecto, .hl-item, .short-play, figure):hover img { transform: none !important; }
+}
