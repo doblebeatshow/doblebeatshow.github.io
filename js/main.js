@@ -309,6 +309,35 @@
       aftermovie.appendChild(play);
     }
 
+    // Cada foto se crea una sola vez y se reutiliza al filtrar: así no vuelve a cargarse ni deja huecos
+    var figuras = new Map();
+    var figura = function (f) {
+      if (figuras.has(f)) return figuras.get(f);
+      var fig = document.createElement("figure");
+      var img = document.createElement("img");
+      // «lazy» antes de «src»: si no, el navegador ya ha pedido la foto y la descarga diferida no actúa
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.alt = f.alt || "";
+      var marcar = function () { img.classList.add("cargada"); };
+      img.addEventListener("load", marcar);
+      img.addEventListener("error", marcar);
+      img.src = ruta(f.src);
+      fig.appendChild(img);
+      fig.tabIndex = 0;
+      fig.setAttribute("role", "button");
+      fig.setAttribute("aria-label", "Ampliar foto: " + (f.alt || "Doblebeat Show"));
+      fig.addEventListener("click", function () { abrir(visibles.indexOf(f), fig); });
+      fig.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          abrir(visibles.indexOf(f), fig);
+        }
+      });
+      figuras.set(f, fig);
+      return fig;
+    };
+
     var pintar = function (cat) {
       if (cajaVideosGaleria) ponerVideos(cajaVideosGaleria, videosGaleria.filter(function (v) { return !cat || categoriaVideo(v) === cat; }));
       grid.innerHTML = "";
@@ -318,29 +347,23 @@
       if (bloqueVideos) bloqueVideos.hidden = cajaVideosGaleria.hidden;
       var tituloFotos = document.getElementById("galeria-fotos-titulo");
       if (tituloFotos) tituloFotos.hidden = !visibles.length;
-      visibles.forEach(function (f, i) {
-        var fig = document.createElement("figure");
-        var img = document.createElement("img");
-        // «lazy» antes de «src»: si no, el navegador ya ha pedido la foto y la descarga diferida no actúa
-        img.loading = "lazy";
-        img.decoding = "async";
-        img.alt = f.alt || "";
-        var marcar = function () { img.classList.add("cargada"); };
-        img.addEventListener("load", marcar);
-        img.addEventListener("error", marcar);
-        img.src = ruta(f.src);
-        fig.appendChild(img);
-        fig.tabIndex = 0;
-        fig.setAttribute("role", "button");
-        fig.setAttribute("aria-label", "Ampliar foto: " + (f.alt || "Doblebeat Show"));
-        fig.addEventListener("click", function () { abrir(i, fig); });
-        fig.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            abrir(i, fig);
-          }
-        });
-        grid.appendChild(fig);
+      visibles.forEach(function (f) { grid.appendChild(figura(f)); });
+    };
+
+    // Al filtrar: espera un instante a las primeras fotos nuevas y cambia con un fundido (js/movimiento.js)
+    var turno = 0;
+    var filtrar = function (cat) {
+      var mio = ++turno;
+      var cambiar = function () { pintar(cat); };
+      var listas = fotos.filter(function (f) { return !cat || f.categoria === cat; }).slice(0, 8).map(function (f) {
+        var img = figura(f).querySelector("img");
+        img.loading = "eager";
+        return img.decode ? img.decode().catch(function () {}) : null;
+      });
+      Promise.race([Promise.all(listas), new Promise(function (r) { setTimeout(r, 300); })]).then(function () {
+        if (mio !== turno) return;
+        if (window.fundirCambio) window.fundirCambio(cambiar, [grid, document.getElementById("galeria-videos")]);
+        else cambiar();
       });
     };
 
@@ -373,7 +396,7 @@
       b.addEventListener("click", function () {
         filtros.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
         b.setAttribute("aria-pressed", "true");
-        pintar(cat);
+        filtrar(cat);
       });
       filtros.appendChild(b);
     };

@@ -1,0 +1,50 @@
+/* Movimiento de Doblebeat Show. Todo lo de este archivo es adorno: sin él, la web funciona igual. */
+
+/* 1. La foto y el nombre viajan de la tarjeta a la página de cada boda (js/movimiento.js decide cuándo) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+[data-boda] .portada-interior .foto { view-transition-name: boda-foto; }
+[data-boda] .portada-interior h1 .rosa { view-transition-name: boda-nombre; }
+[data-boda] .cabecera, .viaje .cabecera { view-transition-name: cabecera; }
+[data-boda] .barra-movil, .viaje .barra-movil { view-transition-name: barra-movil; }
+[data-boda] .panel-medicion, .viaje .panel-medicion { view-transition-name: panel-medicion; }
+.viaje-foto { view-transition-name: boda-foto; }
+.viaje-nombre { view-transition-name: boda-nombre; align-self: flex-start; }
+
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 250ms; animation-timing-function: ease; }
+::view-transition-group(boda-foto), ::view-transition-group(boda-nombre) { animation-duration: 350ms; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-old(boda-foto), ::view-transition-new(boda-foto) { height: 100%; object-fit: cover; animation-duration: 350ms; }
+::view-transition-image-pair(boda-foto) { overflow: hidden; border-radius: 16px; }
+::view-transition-old(boda-nombre), ::view-transition-new(boda-nombre) { width: auto; height: 100%; animation-duration: 250ms; }
+
+/* 3. Con ratón, las tarjetas y los botones crecen un poco; en pantalla táctil, responden al toque */
+.boda-real, .evento, .btn { transition: transform 200ms var(--ease-out), scale 200ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 160ms ease, border-color 160ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .boda-real:hover, .evento:hover { scale: 1.03; }
+  main .btn:hover { scale: 1.03; }
+  .form-presupuesto .btn:hover { scale: none; }
+  .bodas-reales-lista:has(.boda-real:hover) .boda-real:not(:hover), .eventos:has(.evento:hover) .evento:not(:hover) { scale: .99; }
+}
+.tocado:is(.boda-real, .evento, .btn) { scale: .97; transform: none; transition-duration: 90ms; }
+
+/* 4. Desenfoque solo detrás de las ventanas emergentes. El menú y la barra se retiran mientras están abiertas. */
+.visor { background: rgba(8, 8, 10, .8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+dialog.captura::backdrop { background: rgba(8, 8, 10, .78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body:has(.visor:not([hidden]), dialog.captura[open]) :is(.cabecera, .barra-movil) { visibility: hidden; }
+
+/* Halo alrededor del formulario: una sombra fija por fuera, que no toca el texto ni usa filtros */
+.form-presupuesto { box-shadow: 0 0 80px -10px rgba(255, 24, 117, .5); }
+
+/* Estrellas de las opiniones en el rosa de marca */
+.estrellas, .resena .estrellas { color: var(--rosa); }
+
+/* Con «reducir movimiento», nada se anima */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
+  .btn:is(:hover, :active), .boda-real:is(:hover, :active), .evento:is(:hover, :active), .zona:hover { transform: none !important; scale: none !important; }
+  :is(.boda-real, .evento, .efecto, .hl-item, .short-play, figure):hover img { transform: none !important; }
+  .boda-real:not(:hover), .evento:not(:hover) { scale: none !important; }
+}
